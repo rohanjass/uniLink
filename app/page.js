@@ -1,103 +1,173 @@
-import Image from "next/image";
-
+"use client"
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { useEffect } from "react";
 export default function Home() {
-  return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm/6 text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-[family-name:var(--font-geist-mono)] font-semibold">
-              app/page.js
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const router = useRouter();
+  const [text, setText] = useState("")
+  const [hasTree, setHasTree] = useState(false);
+  const { data: session } = useSession();
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  useEffect(() => {
+    const fetchTree = async () => {
+      if (session?.user?.email) {
+        try {
+          const res = await fetch(`/api/check?email=${session.user.email}`);
+          const data = await res.json();
+          if (data?.success && data?.handle) {
+            setText(data.handle);
+            setHasTree(true);
+          }
+        } catch (err) {
+          console.error("Error checking tree:", err);
+        }
+      }
+    };
+
+    fetchTree();
+  }, [session]);
+
+
+  const createTree = () => {
+    router.push(`/generate?handle=${text}`)
+  }
+  return (
+    <main>
+      <section className="bg-[#254f1a] min-h-[100vh] grid grid-cols-2 pt-26">
+        <div className="flex justify-center flex-col ml-[10vw] gap-3">
+          <p className="text-yellow-300 font-bold text-7xl">Everything you </p>
+          <p className="text-yellow-300 font-bold text-7xl">are. In one,</p>
+          <p className="text-yellow-300 font-bold text-7xl">simple link in bio.</p>
+          <p className="text-yellow-300 text-xl my-4">Join 50M+ people using Linktree for their link in bio. One link to help you share everything you create, curate and sell from your Instagram, TikTok, Twitter, YouTube and other social media profiles.</p>
+          <div className="input flex gap-2">
+
+            {session && hasTree ? (
+              <>
+                <div className="flex items-center rounded-full bg-white px-4 py-2 shadow-md">
+                  <p className="text-black font-semibold mr-2">{`http://localhost:3000//${text}`}</p>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(`http://localhost:3000//${text}`);
+                    }}
+                    className="bg-yellow-500 text-white font-bold px-3 py-1 rounded-full ml-2 hover:bg-yellow-700 transition"
+                  >
+                    Copy
+                  </button>
+                </div>
+                <button
+                  onClick={() => router.push(`/edit?handle=${text}`)}
+                  className="bg-pink-300 rounded-full px-6 py-3 font-semibold hover:bg-pink-400 transition"
+                >
+                  Edit your Tree
+                </button>
+              </>
+            ) : (
+              <>
+                <input
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  className="px-2 py-2 focus:outline-green-800 rounded-md"
+                  type="text"
+                  placeholder="Enter your Handle"
+                />
+                <button
+                  onClick={() => router.push(`/generate?handle=${text}`)}
+                  className="bg-pink-300 rounded-full px-4 py-4 font-semibold"
+                >
+                  Claim your Bittree
+                </button>
+              </>
+            )}
+
+
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+        <div className="flex items-center justify-center flex-col mr-[10vw]">
+          <img src="/home.png" alt="homepage image" />
+
+        </div>
+      </section>
+      <section className="bg-red-700 min-h-[100vh]">
+        <div className="max-w-6xl mx-auto py-20">
+          {/* Section Header */}
+          <div className="text-center mb-16">
+            <h2 className="text-white text-5xl font-bold mb-6">Why Choose Bittree?</h2>
+            <p className="text-red-100 text-xl max-w-3xl mx-auto">
+              Powerful features designed to help you grow your audience and showcase your brand
+            </p>
+          </div>
+
+          {/* Features Grid */}
+          <div className="grid md:grid-cols-3 gap-8 mb-16">
+            {/* Feature 1 */}
+            <div className="bg-white/10 rounded-2xl p-8 border border-white/20 hover:bg-white/15 transition-all duration-300 transform hover:-translate-y-2">
+              <div className="w-16 h-16 bg-yellow-400 rounded-full flex items-center justify-center mb-6">
+                <svg className="w-8 h-8 text-red-700" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z" />
+                </svg>
+              </div>
+              <h3 className="text-white text-2xl font-bold mb-4">Easy Customization</h3>
+              <p className="text-red-100">
+                Personalize your Bittree with custom themes, colors, and layouts that match your brand perfectly.
+              </p>
+            </div>
+
+            {/* Feature 2 */}
+            <div className="bg-white/10 rounded-2xl p-8 border border-white/20 hover:bg-white/15 transition-all duration-300 transform hover:-translate-y-2">
+              <div className="w-16 h-16 bg-pink-400 rounded-full flex items-center justify-center mb-6">
+                <svg className="w-8 h-8 text-red-700" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <h3 className="text-white text-2xl font-bold mb-4">Analytics & Insights</h3>
+              <p className="text-red-100">
+                Track your link performance with detailed analytics to understand your audience better.
+              </p>
+            </div>
+
+            {/* Feature 3 */}
+            <div className="bg-white/10 rounded-2xl p-8 border border-white/20 hover:bg-white/15 transition-all duration-300 transform hover:-translate-y-2">
+              <div className="w-16 h-16 bg-green-400 rounded-full flex items-center justify-center mb-6">
+                <svg className="w-8 h-8 text-red-700" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
+                </svg>
+              </div>
+              <h3 className="text-white text-2xl font-bold mb-4">Multiple Link Types</h3>
+              <p className="text-red-100">
+                Add social links, websites, videos, music, and more - all in one organized place.
+              </p>
+            </div>
+          </div>
+
+          {/* Stats Section */}
+          <div className="grid md:grid-cols-4 gap-8 text-center mb-16">
+            <div className="bg-white/5 rounded-xl p-6 border border-white/10">
+              <div className="text-4xl font-bold text-yellow-300 mb-2">50M+</div>
+              <div className="text-red-100">Active Users</div>
+            </div>
+            <div className="bg-white/5 rounded-xl p-6 border border-white/10">
+              <div className="text-4xl font-bold text-pink-300 mb-2">1B+</div>
+              <div className="text-red-100">Links Created</div>
+            </div>
+            <div className="bg-white/5 rounded-xl p-6 border border-white/10">
+              <div className="text-4xl font-bold text-green-300 mb-2">99.9%</div>
+              <div className="text-red-100">Uptime</div>
+            </div>
+            <div className="bg-white/5 rounded-xl p-6 border border-white/10">
+              <div className="text-4xl font-bold text-blue-300 mb-2">24/7</div>
+              <div className="text-red-100">Support</div>
+            </div>
+          </div>
+
+          {/* CTA Section */}
+          <div className="text-center">
+            <button className="bg-yellow-400 hover:bg-yellow-500 text-red-800 font-bold py-4 px-8 rounded-full text-xl transition-all duration-300 transform hover:scale-105 shadow-lg">
+              Get Started for Free
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }
